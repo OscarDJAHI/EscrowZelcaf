@@ -21,14 +21,20 @@
         <java.version>21</java.version>
         <!-- Versions relevees au-dela de ce que gere le BOM Spring Boot, pour
              couvrir des CVE HIGH encore ouvertes dans les versions par defaut. -->
-        <netty.version>4.1.136.Final</netty.version>
-        <rabbit-amqp-client.version>5.33.1</rabbit-amqp-client.version>
+        <!-- Releves le 2026-11-30 (scan Trivy) : derniers correctifs de la MEME
+             branche, sans changement d'API. Non corrigeables en 6.2 et sans objet
+             ici : spring-webmvc CVE-2026-47884 (XsltView) et CVE-2026-47890 (SSE +
+             fragments de vue), corrigees seulement en Spring 7 / Boot 4. -->
+        <netty.version>4.1.141.Final</netty.version>
+        <rabbit-amqp-client.version>5.38.0</rabbit-amqp-client.version>
+        <tomcat.version>10.1.62</tomcat.version>
+        <jackson-bom.version>2.21.9</jackson-bom.version>
         <postgresql.version>42.7.12</postgresql.version>
         <!-- The AWS SDK's Apache5 HTTP client needs httpclient5 >= 5.4 (TlsSocketStrategy).
              The Spring Boot parent would otherwise downgrade it to 5.3.1 and the S3
              client fails at construction. These are the versions the AWS SDK BOM
              resolves to on its own; nothing else here depends on httpclient5. -->
-        <httpclient5.version>5.6.2</httpclient5.version>
+        <httpclient5.version>5.6.4</httpclient5.version>
         <httpcore5.version>5.4.3</httpcore5.version>
         <!-- Testcontainers 1.19.8 (from the Boot parent) speaks Docker API v1.32, which
              Docker Engine 29+ rejects (minimum 1.44), so no container can start. -->
