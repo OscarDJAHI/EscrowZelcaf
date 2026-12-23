@@ -131,3 +131,12 @@ CVE-2026-41845 exp:2026-10-31
 #   ligne 3.3.x : sortie par la migration de runtime.
 CVE-2026-34487 exp:2026-10-31
 CVE-2026-41716 exp:2026-10-31
+
+# --- spring-webmvc 6.2.19 — exempté 2026-12-23, résolution Story 11.9
+# Correctifs publiés en Spring 7.0.9 seulement : rien en ligne 6.2, donc la sortie
+# passe par la migration Boot 4. Fonctions visées absentes du code (vérifié par
+# recherche dans backend/src) : l'API ne rend que du JSON.
+# CVE-2026-47884 : XsltView — aucune vue XSLT ni ViewResolver.
+# CVE-2026-47890 : fragments de vue envoyés en SSE — aucun SseEmitter ni flux SSE.
+CVE-2026-47884 exp:2027-03-31
+CVE-2026-47890 exp:2027-03-31
