@@ -39,7 +39,7 @@ _Règles critiques et patterns que tout agent IA DOIT suivre en implémentant du
 | hypersistence-utils-hibernate-63 | 3.9.0 | Mapping JSONB (audit_logs) |
 | springdoc-openapi | 2.6.0 | Swagger UI sur `:8080/swagger-ui.html` |
 | RabbitMQ | 3.13 | `connection-timeout: 3000ms` (API reste vivante si broker down) ; migration 4.2 LTS = exigence de lancement |
-| MinIO / S3 | via port `EvidenceStorage` | Binaire MinIO orphelin ; backend S3 définitif = exigence de lancement — coder uniquement contre le port |
+| Garage / S3 | via port `EvidenceStorage` | Garage v2.4.1 (remplace MinIO, dépôt archivé) — coder uniquement contre le port |
 | Vue / Pinia / Vite | 3.5 / 2.3 / 6 | `frontend/`, Node >= 22, `"type": "module"` |
 | Tailwind CSS | 4.0 (`@tailwindcss/vite`) | À configurer SUR les tokens CSS de DESIGN.md — jamais de valeur brute |
 | vite-plugin-pwa | 0.21.1 | Précache du shell versionné, mise à jour contrôlée (pas de reload silencieux) |
@@ -86,7 +86,7 @@ _Règles critiques et patterns que tout agent IA DOIT suivre en implémentant du
 
 ### Testing Rules
 
-- Backend : 481 tests, `./mvnw test` — **Docker requis** (Testcontainers : Postgres réel + MinIO réels). H2 réservé aux slices rapides (state machine). Les preuves de concurrence (nonce, retrait, solde) se font sur **base réelle**, pas sur mocks.
+- Backend : 481 tests, `./mvnw test` — **Docker requis** (Testcontainers : Postgres réel + Garage réels). H2 réservé aux slices rapides (state machine). Les preuves de concurrence (nonce, retrait, solde) se font sur **base réelle**, pas sur mocks.
 - Tests dans le même paquet `com.zlecaf.escrow`, suffixe `*Test.java` ; intégration = `*IntegrationTest.java`.
 - **Conteneur Postgres : NE JAMAIS en déclarer un nouveau.** Une suite qui a besoin de Postgres appelle `PostgresTestSupport.registerDatabase(registry, MaSuite.class)` depuis son `@DynamicPropertySource`, et n'écrit ni `@Container`, ni `@Testcontainers`, ni le nom d'image. Un conteneur unique sert toute la JVM ; chaque classe reçoit sa **propre base**, donc l'isolation d'aujourd'hui est préservée — ne pas « simplifier » en partageant une base commune, les suites `@SpringBootTest` committent pour de vrai et deviendraient dépendantes de leur ordre. La commande du conteneur (`fsync=off`, `max_connections=300`) est relue et asservie par `PostgresTestSupportTest` : `withCommand` écrase la commande posée par le CONSTRUCTEUR de `PostgreSQLContainer`, piège dans lequel la migration est tombée une fois — ne pas modifier cette commande sans regarder ce test.
 - Frontend : 241 tests Vitest (`npm run test`), env jsdom, `testTimeout: 30000` (Blobs multi-Mo dans le structured clone), tests colocalisés en `__tests__/`.

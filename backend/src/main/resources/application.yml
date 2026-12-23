@@ -77,9 +77,9 @@ escrow:
     ttl-seconds: 86400
 
   storage:
-    # S3-compatible object storage (MinIO) holding the evidence binaries.
+    # S3-compatible object storage (Garage) holding the evidence binaries.
     # secret-key REQUIS — aucun défaut (Story 1.2, NFR-P1).
-    endpoint: ${ESCROW_STORAGE_ENDPOINT:http://localhost:9000}
+    endpoint: ${ESCROW_STORAGE_ENDPOINT:http://localhost:3900}
     bucket: ${ESCROW_STORAGE_BUCKET:escrow-evidence}
     access-key: ${ESCROW_STORAGE_ACCESS_KEY:escrow-storage}  # identifiant (non secret), aligné sur le compose
     secret-key: ${ESCROW_STORAGE_SECRET_KEY}

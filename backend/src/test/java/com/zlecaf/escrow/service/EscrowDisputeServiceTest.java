@@ -217,9 +217,9 @@ class EscrowDisputeServiceTest {
     }
 
     /**
-     * In-memory {@link EvidenceStorage} fake: no MinIO needed to prove the DB
+     * In-memory {@link EvidenceStorage} fake: no object storage needed to prove the DB
      * round-trip. {@code failOnStore} simulates an unreachable object store
-     * (MinIO down) so the rollback gate can be exercised.
+     * (storage down) so the rollback gate can be exercised.
      */
     static class InMemoryEvidenceStorage implements EvidenceStorage {
         final Map<String, byte[]> objects = new ConcurrentHashMap<>();

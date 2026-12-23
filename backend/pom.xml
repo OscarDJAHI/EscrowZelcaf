@@ -176,7 +176,7 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- S3-compatible object storage (MinIO) for evidence binaries -->
+        <!-- S3-compatible object storage (Garage) for evidence binaries -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
@@ -215,17 +215,12 @@
             <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- Testcontainers: real MinIO for the storage round-trip proof. Versions
+        <!-- Testcontainers: real Garage for the storage round-trip proof. Versions
              come from the Boot parent's testcontainers BOM, overridden to 1.21.4
              in <properties> — do not drop that override, see the note there. -->
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.testcontainers</groupId>
-            <artifactId>minio</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- Real Postgres for the evidence deposit round-trip (JSONB audit +

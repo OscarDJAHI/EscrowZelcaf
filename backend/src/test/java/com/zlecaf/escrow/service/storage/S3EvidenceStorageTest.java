@@ -1,11 +1,12 @@
 package com.zlecaf.escrow.service.storage;
 
+import com.zlecaf.escrow.config.StorageConfig;
 import com.zlecaf.escrow.security.crypto.SecretCipher;
+import com.zlecaf.escrow.support.GarageContainer;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import io.micrometer.observation.ObservationRegistry;
-import org.testcontainers.containers.MinIOContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -13,7 +14,6 @@ import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
@@ -31,8 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Proves the storage round-trip against a real MinIO. The adapter is built
- * directly rather than through a Spring context: nothing here needs the broker
+ * Proves the storage round-trip against a real Garage, with the
+ * production S3 client. The adapter is built directly rather than through a Spring context: nothing here needs the broker
  * or the database, and mocking the round-trip would prove nothing.
  *
  * <p>Depuis la Story 1.7 la preuve porte aussi sur le chiffrement côté client :
@@ -40,15 +40,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * volume — ne doit contenir aucun octet en clair.
  */
 @Testcontainers
-class MinioEvidenceStorageTest {
+class S3EvidenceStorageTest {
 
     private static final String BUCKET = "escrow-evidence";
 
     @Container
-    static final MinIOContainer MINIO = new MinIOContainer("minio/minio:RELEASE.2025-09-07T16-13-09Z");
+    static final GarageContainer GARAGE = new GarageContainer(BUCKET);
 
     private static S3Client s3Client;
-    private static MinioEvidenceStorage storage;
+    private static S3EvidenceStorage storage;
 
     /** Matériel de clé déterministe et manifestement de 32 octets (AES-256). */
     private static String keyMaterial(byte filler) {
@@ -62,15 +62,11 @@ class MinioEvidenceStorageTest {
 
     @BeforeAll
     static void setUp() {
-        s3Client = S3Client.builder()
-                .endpointOverride(URI.create(MINIO.getS3URL()))
-                .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(MINIO.getUserName(), MINIO.getPassword())))
-                .forcePathStyle(true)
-                .region(Region.US_EAST_1)
-                .build();
-        s3Client.createBucket(CreateBucketRequest.builder().bucket(BUCKET).build());
-        storage = new MinioEvidenceStorage(s3Client, BUCKET, new SecretCipher(V1, "v1"), ObservationRegistry.NOOP);
+        // Le client de PRODUCTION, pas une copie : un réglage incompatible avec le
+        // stockage (sommes de contrôle, région) doit faire rougir ces tests.
+        s3Client = new StorageConfig().s3Client(
+                GARAGE.endpoint(), GARAGE.accessKey(), GARAGE.secretKey());
+        storage = new S3EvidenceStorage(s3Client, BUCKET, new SecretCipher(V1, "v1"), ObservationRegistry.NOOP);
     }
 
     /** Lecture BRUTE de l'objet, sans passer par l'adaptateur : la vue de l'attaquant. */
@@ -185,7 +181,7 @@ class MinioEvidenceStorageTest {
                 .forcePathStyle(true)
                 .region(Region.US_EAST_1)
                 .build();
-        MinioEvidenceStorage brokenStorage = new MinioEvidenceStorage(broken, BUCKET, new SecretCipher(V1, "v1"), ObservationRegistry.NOOP);
+        S3EvidenceStorage brokenStorage = new S3EvidenceStorage(broken, BUCKET, new SecretCipher(V1, "v1"), ObservationRegistry.NOOP);
 
         assertThatThrownBy(() -> brokenStorage.store(1L, fixedBytes(16), "application/pdf"))
                 .isInstanceOf(EvidenceStorageException.class);
@@ -251,7 +247,7 @@ class MinioEvidenceStorageTest {
 
         // Trousseau élargi + clé active basculée : v1 reste au trousseau, c'est
         // précisément la condition de lisibilité rappelée par le runbook.
-        MinioEvidenceStorage rotated = new MinioEvidenceStorage(s3Client, BUCKET,
+        S3EvidenceStorage rotated = new S3EvidenceStorage(s3Client, BUCKET,
                 new SecretCipher(V1 + "," + V2, "v2"), ObservationRegistry.NOOP);
 
         try (InputStream in = rotated.load(storageKey)) {

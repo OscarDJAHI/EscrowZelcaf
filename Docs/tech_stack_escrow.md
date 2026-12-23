@@ -19,7 +19,7 @@ Ce document formalise les choix technologiques retenus pour le POC et la future 
 
 ## 4. Base de Données & Stockage
 * **Base de Données Principale :** **PostgreSQL**. Choix incontournable pour les applications transactionnelles exigeant une conformité ACID stricte, une gestion fine des verrous (Locks) et une excellente extensibilité.
-* **Stockage Documentaire (Preuves de litiges) :** Stockage d'objets compatible **S3** (AWS S3 ou MinIO en local). Utilisé pour stocker de manière sécurisée et isolée les documents justificatifs et factures.
+* **Stockage Documentaire (Preuves de litiges) :** Stockage d'objets compatible **S3** (Garage). Utilisé pour stocker de manière sécurisée et isolée les documents justificatifs et factures.
 
 ## 5. Architecture Cloud & Infrastructure Cible
 * **Edge & Sécurité Périmétrique :** **Cloudflare**. Fournit le WAF (Web Application Firewall) contre les attaques DDoS, la gestion des certificats SSL/TLS et le CDN pour distribuer la PWA au plus près des utilisateurs en Afrique via ses points de présence locaux (Johannesburg, Nairobi, Lagos, Casablanca, etc.).

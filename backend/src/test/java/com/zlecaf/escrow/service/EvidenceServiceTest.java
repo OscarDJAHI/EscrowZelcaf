@@ -133,7 +133,7 @@ class EvidenceServiceTest {
         }
     }
 
-    /** In-memory {@link EvidenceStorage} fake: no MinIO needed to prove the DB round-trip. */
+    /** In-memory {@link EvidenceStorage} fake: no object storage needed to prove the DB round-trip. */
     static class InMemoryEvidenceStorage implements EvidenceStorage {
         final Map<String, byte[]> objects = new ConcurrentHashMap<>();
 

@@ -45,7 +45,7 @@ class PartnerSecurityMatcherTest {
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "none");
     }
 
-    // The deposit path is never exercised here; mock the storage port so no S3/MinIO
+    // The deposit path is never exercised here; mock the storage port so no S3
     // client is required to boot the context.
     @MockBean
     private EvidenceStorage evidenceStorage;
