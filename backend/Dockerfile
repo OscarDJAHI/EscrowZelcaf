@@ -7,7 +7,7 @@ COPY src ./src
 RUN mvn -B -q clean package -DskipTests
 
 # --- Runtime stage ---
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 # Correctifs sécurité OS (Story 11.1) : l'image temurin traîne derrière les
 # fixes Alpine (libexpat, p11-kit…) ; upgrade à chaque build.

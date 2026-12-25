@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.16</version>
+        <version>4.1.4</version>
         <relativePath/>
     </parent>
 
@@ -19,33 +19,12 @@
 
     <properties>
         <java.version>21</java.version>
-        <!-- Versions relevees au-dela de ce que gere le BOM Spring Boot, pour
-             couvrir des CVE HIGH encore ouvertes dans les versions par defaut. -->
-        <!-- Releves le 2026-11-30 (scan Trivy) : derniers correctifs de la MEME
-             branche, sans changement d'API. Non corrigeables en 6.2 et sans objet
-             ici : spring-webmvc CVE-2026-47884 (XsltView) et CVE-2026-47890 (SSE +
-             fragments de vue), corrigees seulement en Spring 7 / Boot 4. -->
-        <netty.version>4.1.141.Final</netty.version>
-        <rabbit-amqp-client.version>5.38.0</rabbit-amqp-client.version>
-        <tomcat.version>10.1.62</tomcat.version>
-        <jackson-bom.version>2.21.9</jackson-bom.version>
-        <postgresql.version>42.7.12</postgresql.version>
-        <!-- The AWS SDK's Apache5 HTTP client needs httpclient5 >= 5.4 (TlsSocketStrategy).
-             The Spring Boot parent would otherwise downgrade it to 5.3.1 and the S3
-             client fails at construction. These are the versions the AWS SDK BOM
-             resolves to on its own; nothing else here depends on httpclient5. -->
-        <httpclient5.version>5.6.4</httpclient5.version>
-        <httpcore5.version>5.4.3</httpcore5.version>
-        <!-- Testcontainers 1.19.8 (from the Boot parent) speaks Docker API v1.32, which
-             Docker Engine 29+ rejects (minimum 1.44), so no container can start. -->
-        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
             <!-- AWS SDK v2 BOM: aligns the S3 client with its transitive modules.
-                 Testcontainers comes from the Boot parent, at the version pinned
-                 in <properties> above. -->
+                 Testcontainers comes from the Boot parent. -->
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>bom</artifactId>
@@ -59,7 +38,7 @@
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -83,35 +62,21 @@
         </dependency>
 
         <!--
-          ══ OBSERVABILITÉ (Story 11.4) — BLOC À MIGRER D'UN SEUL TENANT EN STORY 11.9 ══
-
-          Regroupées ici volontairement (décision Q4 du 2026-08-11). La 11.9 fait passer le
-          runtime de Boot 3.3.5 à 4.x, et cette migration touche l'observabilité en deux
-          endroits vérifiés dans la documentation Spring le 2026-08-11 :
-
-            1. les propriétés OTLP passent de `management.otlp.tracing.*`
-               à `management.opentelemetry.tracing.export.otlp.*` (voir application.yml) ;
-            2. le logging structuré JSON devient NATIF à partir de Boot 3.4
-               (`logging.structured.format.*`). `logstash-logback-encoder` ci-dessous
-               n'existe QUE parce que 3.3.5 ne l'a pas — c'est la première dépendance à
-               retirer en 11.9, et `logback-spring.xml` disparaît avec elle.
-
-          Ne PAS bumper Spring Boot ici : territoire exclusif de la 11.9 (précédent 11.1).
+          Observabilité (Story 11.4), migrée vers Boot 4.1 (Story 11.9). Le starter
+          OpenTelemetry amène aussi le registre de métriques OTLP : son export est coupé
+          dans application.yml, les métriques passant par Prometheus.
         -->
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
+        <!-- Pont Micrometer Tracing -> OpenTelemetry et export OTLP. -->
         <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-tracing-bridge-otel</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.opentelemetry</groupId>
-            <artifactId>opentelemetry-exporter-otlp</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
         </dependency>
         <!--
-          Encodeur JSON. Version explicite : le parent Boot 3.3.5 n'en gère pas la
+          Encodeur JSON (logback-spring.xml). Version explicite : Boot n'en gère pas la
           nomenclature (ce n'est pas une dépendance Spring), donc rien ne la fixerait.
         -->
         <dependency>
@@ -136,14 +101,14 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <!-- 2.6.x cible Spring Boot 3.3 ; 2.8.x est la ligne compatible 3.5. -->
-            <version>2.8.13</version>
+            <!-- 3.1.x est la ligne construite sur Spring Boot 4.1. -->
+            <version>3.1.1</version>
         </dependency>
 
         <!-- Flyway migrations -->
         <dependency>
-            <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
@@ -185,8 +150,8 @@
         <!-- Jackson JSR-310 already provided; hypersistence for JSONB mapping -->
         <dependency>
             <groupId>io.hypersistence</groupId>
-            <artifactId>hypersistence-utils-hibernate-63</artifactId>
-            <version>3.9.0</version>
+            <artifactId>hypersistence-utils-hibernate-73</artifactId>
+            <version>3.16.1</version>
         </dependency>
 
         <!-- Apache Tika: content-based MIME sniffing for evidence validation.
@@ -204,6 +169,17 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Boot 4 : les tranches de test (MockMvc, DataJpaTest) ont leur propre module. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-test</artifactId>
@@ -216,19 +192,17 @@
             <scope>test</scope>
         </dependency>
         <!-- Testcontainers: real Garage for the storage round-trip proof. Versions
-             come from the Boot parent's testcontainers BOM, overridden to 1.21.4
-             in <properties> — do not drop that override, see the note there. -->
+             come from the Boot parent's testcontainers BOM. -->
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- Real Postgres for the evidence deposit round-trip (JSONB audit +
-             Flyway V1/V2). Version comes from the testcontainers BOM pinned in
-             <properties> to 1.21.4 — no explicit version here. -->
+             Flyway V1/V2). Version comes from the Boot parent. -->
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>postgresql</artifactId>
+            <artifactId>testcontainers-postgresql</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

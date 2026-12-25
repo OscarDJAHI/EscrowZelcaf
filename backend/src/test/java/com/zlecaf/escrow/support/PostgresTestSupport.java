@@ -9,14 +9,14 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Conteneur Postgres UNIQUE pour toute la JVM de test, avec une base dédiée par
  * classe de test.
  *
  * <p><b>Le problème.</b> Dix-huit classes de test déclaraient chacune son propre
- * {@code @Container static final PostgreSQLContainer<?>}, avec le même nom d'image
+ * {@code @Container static final PostgreSQLContainer}, avec le même nom d'image
  * et les trois mêmes {@code registry.add}. L'extension {@code @Testcontainers}
  * donne au champ statique un cycle de vie <i>par classe</i> : dix-huit démarrages
  * et dix-huit arrêts de conteneur par build, pour une image identique. Coût direct
@@ -65,7 +65,7 @@ public final class PostgresTestSupport {
      * vrai fsync à chaque commit de chaque test, régression d'autant plus sournoise ici que le
      * gain sur les démarrages de conteneur la masquait dans le temps total.
      */
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(IMAGE)
+    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(IMAGE)
             .withCommand("postgres", "-c", "fsync=off", "-c", "max_connections=" + MAX_CONNECTIONS);
 
     static {

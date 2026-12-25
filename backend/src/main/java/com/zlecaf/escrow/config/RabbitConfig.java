@@ -3,9 +3,11 @@ package com.zlecaf.escrow.config;
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * RabbitMQ topology. State-change events are published to a topic exchange with
@@ -34,14 +36,21 @@ public class RabbitConfig {
         return BindingBuilder.bind(escrowQueue).to(escrowExchange).with(ROUTING_PREFIX + "#");
     }
 
+    /**
+     * Jackson 3 écrit les dates en ISO-8601 par défaut. Les messages de cette file ont
+     * toujours porté {@code occurredAt} en secondes epoch : ce format est conservé pour
+     * ne pas casser les consommateurs (n8n).
+     */
     @Bean
-    public Jackson2JsonMessageConverter jsonMessageConverter() {
-        return new Jackson2JsonMessageConverter();
+    public JacksonJsonMessageConverter jsonMessageConverter() {
+        return new JacksonJsonMessageConverter(JsonMapper.builder()
+                .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .build());
     }
 
     @Bean
     public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory,
-                                         Jackson2JsonMessageConverter converter) {
+                                         JacksonJsonMessageConverter converter) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(converter);
         return template;

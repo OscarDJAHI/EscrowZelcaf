@@ -129,7 +129,7 @@ class PartnerEvidenceControllerTest {
     }
 
     /** Attaches the four required X-Escrow-* headers to a multipart builder. */
-    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder signed(
+    private static org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder signed(
             org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder builder) {
         return builder
                 .header("X-Escrow-Key-Id", "partner-key-1")

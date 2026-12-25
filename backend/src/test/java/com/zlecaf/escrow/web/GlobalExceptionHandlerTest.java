@@ -109,7 +109,8 @@ class GlobalExceptionHandlerTest {
          */
         @GetMapping("/noSuchResource")
         String noSuchResource() throws NoResourceFoundException {
-            throw new NoResourceFoundException(HttpMethod.GET, "/api/v1/escrow/1/inexistant");
+            throw new NoResourceFoundException(HttpMethod.GET,
+                    "/api/v1/escrow/1/inexistant", "api/v1/escrow/1/inexistant");
         }
     }
 

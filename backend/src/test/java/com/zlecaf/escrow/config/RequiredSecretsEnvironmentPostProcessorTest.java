@@ -197,7 +197,7 @@ class RequiredSecretsEnvironmentPostProcessorTest {
         String factories = java.nio.file.Files.readString(
                 java.nio.file.Path.of("src/main/resources/META-INF/spring.factories"));
         assertThat(factories.replace("\\\n", "").replaceAll("\\s", ""))
-                .contains("org.springframework.boot.env.EnvironmentPostProcessor="
+                .contains("org.springframework.boot.EnvironmentPostProcessor="
                         + RequiredSecretsEnvironmentPostProcessor.class.getName());
         // et l'ordre le place bien APRÈS le chargement des fichiers de config
         assertThat(processor.getOrder())
