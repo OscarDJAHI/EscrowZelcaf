@@ -77,7 +77,7 @@ class EvidenceControllerDownloadTest {
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getHeaders().getContentLength()).isEqualTo(-1); // header absent
-        assertThat(response.getHeaders().containsKey("Content-Length")).isFalse();
+        assertThat(response.getHeaders().containsHeader("Content-Length")).isFalse();
         assertThat(readAll(response.getBody())).isEqualTo(body);
     }
 

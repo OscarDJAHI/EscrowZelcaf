@@ -1,7 +1,7 @@
 package com.zlecaf.escrow.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.zlecaf.escrow.domain.WebhookSubscription;
 import com.zlecaf.escrow.repository.WebhookSubscriptionRepository;
 import org.slf4j.Logger;
@@ -45,7 +45,7 @@ public class WebhookService {
         String payload;
         try {
             payload = objectMapper.writeValueAsString(event);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Unable to serialise webhook payload for tx={}", event.transactionId(), e);
             return;
         }

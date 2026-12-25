@@ -10,8 +10,8 @@ import com.zlecaf.escrow.support.PostgresTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.InvalidDataAccessApiUsageException;
@@ -250,8 +250,7 @@ class PartnerKeyStoreTest {
         Company company = persistCompany("Carrier Serialize");
         PartnerHmacKey key = persistKey("key-serialize", company.getId(), VALID_SECRET, true);
 
-        String json = new com.fasterxml.jackson.databind.ObjectMapper()
-                .findAndRegisterModules()
+        String json = new tools.jackson.databind.ObjectMapper()
                 .writeValueAsString(key);
 
         assertThat(json).doesNotContain("secretKey");
@@ -269,8 +268,7 @@ class PartnerKeyStoreTest {
         subscription.setEventType("ALL");
         subscription.setActive(true);
 
-        String json = new com.fasterxml.jackson.databind.ObjectMapper()
-                .findAndRegisterModules()
+        String json = new tools.jackson.databind.ObjectMapper()
                 .writeValueAsString(webhookSubscriptions.save(subscription));
 
         assertThat(json).doesNotContain("secretKey");

@@ -17,7 +17,7 @@ notification fabric (RabbitMQ + signed webhooks), and an offline-capable Vue 3 P
 
 ```
 ┌────────────────────┐        ┌───────────────────────────────┐        ┌──────────────┐
-│   Vue 3 PWA         │  HTTPS │   Spring Boot 3 (Java 21)      │  JDBC  │  PostgreSQL  │
+│   Vue 3 PWA         │  HTTPS │   Spring Boot 4 (Java 21)      │  JDBC  │  PostgreSQL  │
 │  (offline queue,    │ ─────► │   Escrow Core Engine          │ ─────► │  (ACID +     │
 │   stepper, Pinia)   │  JWT   │   • state machine             │        │   row locks) │
 └────────────────────┘        │   • pessimistic locking       │        └──────────────┘
@@ -30,7 +30,7 @@ notification fabric (RabbitMQ + signed webhooks), and an offline-capable Vue 3 P
 
 | Layer | Stack | Location |
 |-------|-------|----------|
-| Backend core | Java 21, Spring Boot 3.3, Spring Security (JWT), Spring Data JPA, Flyway | [`backend/`](backend/) |
+| Backend core | Java 21, Spring Boot 4.1, Spring Security (JWT), Spring Data JPA, Flyway | [`backend/`](backend/) |
 | Database | PostgreSQL 16 (schema owned by Flyway migrations) | [`backend/src/main/resources/db/migration`](backend/src/main/resources/db/migration) |
 | Messaging | RabbitMQ (topic exchange `escrow.events`) | [`RabbitConfig`](backend/src/main/java/com/zlecaf/escrow/config/RabbitConfig.java) |
 | Frontend | Vue 3, Vite, Pinia, TailwindCSS, vite-plugin-pwa | [`frontend/`](frontend/) |
@@ -232,7 +232,7 @@ Every push / pull request on `develop` and `main` runs
   usually import/PWA config errors.
 - *SBOM/scan red* — a new CRITICAL/HIGH CVE appeared. Either bump the dependency
   (trivial patch) or add a **dated, `exp:`-bounded** entry to [`.trivyignore-backend`](.trivyignore-backend) (backend-scoped only — frontend/images run without exemptions)
-  (all current exemptions trace to the Boot 3.3.5 EOL debt, purged by Story 11.9).
+  (purged with the Boot 4.1 migration; only entries without any published fix remain).
 
 ---
 

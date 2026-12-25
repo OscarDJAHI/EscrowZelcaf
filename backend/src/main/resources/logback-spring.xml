@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ══ LOGS STRUCTURÉS (Story 11.4, AC1) — FICHIER À SUPPRIMER EN STORY 11.9 ══
+  ══ LOGS STRUCTURÉS (Story 11.4, AC1) ══
 
   Avant cette story, le backend n'avait AUCUNE configuration de logging : pas une
   seule clé `logging.*` dans `application.yml`, donc le motif console par défaut de
   Logback. Ce fichier pose le format JSON qu'exige l'AC1.
 
-  Il n'existe QUE parce que Spring Boot 3.3.5 n'a pas le logging structuré natif —
-  arrivé en 3.4 sous `logging.structured.format.*`. La Story 11.9, qui migre le
-  runtime en 4.x, supprime ce fichier ET la dépendance `logstash-logback-encoder`
-  du pom, et remplace les deux par trois lignes de configuration.
+  Boot 4 sait le faire nativement (`logging.structured.format.*`). La migration
+  (Story 11.9) a conservé ce fichier pour ne pas changer le format des logs en même
+  temps que le runtime ; le remplacement reste possible séparément.
 
   ── L'IDENTIFIANT DE CORRÉLATION ──────────────────────────────────────────────
   C'est le `traceId` de Micrometer Tracing, et il n'y en a pas d'autre (décision
