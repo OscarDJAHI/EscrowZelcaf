@@ -140,3 +140,13 @@ CVE-2026-41716 exp:2026-10-31
 # CVE-2026-47890 : fragments de vue envoyés en SSE — aucun SseEmitter ni flux SSE.
 CVE-2026-47884 exp:2027-03-31
 CVE-2026-47890 exp:2027-03-31
+
+# --- spring-boot 3.5.16 et spring-web 6.2.19 — exempté 2026-12-25, résolution Story 11.9
+# Aucun correctif public pour ces lignes (3.5 et 6.2) : la sortie passe par la
+# migration Boot 4. Fonctions visées absentes du code (vérifié par recherche dans
+# backend/src et le pom).
+# CVE-2026-59414 : règles de sécurité écrites avec EndpointRequest / PathRequest —
+#   aucune des deux classes n'est utilisée.
+# CVE-2026-47889 : cookies WebFlux sur Jetty — ni WebFlux ni Jetty (servlet + Tomcat).
+CVE-2026-59414 exp:2027-03-31
+CVE-2026-47889 exp:2027-03-31
