@@ -112,13 +112,13 @@ initialisation — every problem listed in one error.
 > échoue en `502 SCAN_UNAVAILABLE`. Exploitation, symptômes et lecture des entrées
 > d'audit : [`Docs/runbook-antivirus-ingestion.md`](Docs/runbook-antivirus-ingestion.md).
 
-> **Stack déjà initialisée ?** Postgres/pgAdmin/MinIO n'appliquent les mots de
+> **Stack déjà initialisée ?** Postgres/pgAdmin/Garage n'appliquent les mots de
 > passe qu'à la création de leurs volumes. Après un changement de secrets :
 > `docker compose -f infra/docker-compose.yml down -v` (supprime les données locales).
 
 **Backend hors Docker** (IDE, `./mvnw spring-boot:run`) : exporter les mêmes
 variables avant de lancer — par exemple `set -a; source infra/.env; set +a`.
-Les identifiants non secrets (utilisateur RabbitMQ `escrow`, access-key MinIO
+Les identifiants non secrets (utilisateur RabbitMQ `escrow`, access-key Garage
 `escrow-storage`) ont des défauts alignés sur la stack compose.
 
 - PWA:            http://localhost:5173
@@ -203,7 +203,7 @@ plus audit-trail and RabbitMQ-fan-out assertions) was validated against a live
 PostgreSQL + RabbitMQ stack.
 
 > The backend suite needs a running **Docker** daemon (Testcontainers spins up
-> PostgreSQL/MinIO, plus a real ClamAV since Story 1.8). Frontend:
+> PostgreSQL/Garage, plus a real ClamAV since Story 1.8). Frontend:
 > `cd frontend && npm run test` (Vitest).
 >
 > On Apple Silicon, `clamav/clamav` publishes **amd64 manifests only**: pre-pull it
@@ -253,6 +253,6 @@ Every push / pull request on `develop` and `main` runs
 ```
 backend/     Spring Boot escrow core (Maven)
 frontend/    Vue 3 PWA (Vite)
-infra/       docker-compose.yml (postgres, rabbitmq, minio, clamav, backend, frontend)
+infra/       docker-compose.yml (postgres, rabbitmq, garage, clamav, backend, frontend)
 Docs/        Product & technical specifications (PRD, tech stack, schema, plan)
 ```

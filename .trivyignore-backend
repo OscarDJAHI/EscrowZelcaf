@@ -131,3 +131,35 @@ CVE-2026-41845 exp:2026-10-31
 #   ligne 3.3.x : sortie par la migration de runtime.
 CVE-2026-34487 exp:2026-10-31
 CVE-2026-41716 exp:2026-10-31
+
+# --- spring-webmvc 6.2.19 — exempté 2026-12-23, résolution Story 11.9
+# Correctifs publiés en Spring 7.0.9 seulement : rien en ligne 6.2, donc la sortie
+# passe par la migration Boot 4. Fonctions visées absentes du code (vérifié par
+# recherche dans backend/src) : l'API ne rend que du JSON.
+# CVE-2026-47884 : XsltView — aucune vue XSLT ni ViewResolver.
+# CVE-2026-47890 : fragments de vue envoyés en SSE — aucun SseEmitter ni flux SSE.
+CVE-2026-47884 exp:2027-03-31
+CVE-2026-47890 exp:2027-03-31
+
+# --- spring-boot 3.5.16 et spring-web 6.2.19 — exempté 2026-12-25, résolution Story 11.9
+# Aucun correctif public pour ces lignes (3.5 et 6.2) : la sortie passe par la
+# migration Boot 4. Fonctions visées absentes du code (vérifié par recherche dans
+# backend/src et le pom).
+# CVE-2026-59414 : règles de sécurité écrites avec EndpointRequest / PathRequest —
+#   aucune des deux classes n'est utilisée.
+# CVE-2026-47889 : cookies WebFlux sur Jetty — ni WebFlux ni Jetty (servlet + Tomcat).
+CVE-2026-59414 exp:2027-03-31
+CVE-2026-47889 exp:2027-03-31
+
+# --- spring-beans / spring-webmvc 6.2.19 et jjwt 0.12.6 — exempté 2026-12-25
+# Spring : aucun correctif public en ligne 6.2, résolution Story 11.9 (Boot 4).
+# CVE-2026-59313 : SSE du routage fonctionnel de Spring MVC — ni RouterFunction ni SSE.
+# CVE-2026-59282 : liaison de chemins de propriétés fournis par l'utilisateur sur un
+#   objet — les contrôleurs ne prennent que du JSON (@RequestBody) et des paramètres
+#   simples, aucun @ModelAttribute.
+# JJWT : aucun correctif publié (0.13.0 comprise), NON résolu par la Story 11.9.
+# CVE-2026-142242 : décompression de JWE — JwtService ne configure que verifyWith
+#   (jetons signés), aucune clé de déchiffrement.
+CVE-2026-59313 exp:2027-03-31
+CVE-2026-59282 exp:2027-03-31
+CVE-2026-142242 exp:2027-03-31

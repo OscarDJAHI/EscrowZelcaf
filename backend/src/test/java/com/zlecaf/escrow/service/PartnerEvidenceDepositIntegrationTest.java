@@ -103,7 +103,7 @@ class PartnerEvidenceDepositIntegrationTest {
         }
     }
 
-    /** In-memory {@link EvidenceStorage} fake so the deposit round-trip needs no MinIO. */
+    /** In-memory {@link EvidenceStorage} fake so the deposit round-trip needs no object storage. */
     static class InMemoryEvidenceStorage implements EvidenceStorage {
         final Map<String, byte[]> objects = new ConcurrentHashMap<>();
 

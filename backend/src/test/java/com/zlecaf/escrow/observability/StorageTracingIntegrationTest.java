@@ -1,6 +1,5 @@
 package com.zlecaf.escrow.observability;
 
-import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -12,8 +11,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.zlecaf.escrow.service.AuditService;
 import com.zlecaf.escrow.service.scan.MalwareScanGateway;
 import com.zlecaf.escrow.service.scan.ScanVerdict;
-import com.zlecaf.escrow.service.storage.MinioEvidenceStorage;
+import com.zlecaf.escrow.service.storage.S3EvidenceStorage;
 import com.zlecaf.escrow.support.CapturingEmailVerificationSender;
+import com.zlecaf.escrow.support.GarageContainer;
 import com.zlecaf.escrow.support.PostgresTestSupport;
 import com.zlecaf.escrow.support.VerifiedAccounts;
 import io.micrometer.observation.Observation;
@@ -35,14 +35,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
-import org.testcontainers.containers.MinIOContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -53,17 +47,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * LA TRACE DESCEND JUSQU'AU STOCKAGE OBJET (Story 11.4, AC2).
  *
  * <p><b>Le défaut que ce fichier ferme.</b> Le SDK AWS v2 n'est pas instrumenté par
- * Micrometer. Sans l'observation posée dans {@code MinioEvidenceStorage}, une trace de
+ * Micrometer. Sans l'observation posée dans {@code S3EvidenceStorage}, une trace de
  * versement de preuve s'arrête à la couche web : le poste le plus lent du parcours — l'écrit
  * réseau vers le stockage objet, premier suspect d'un incident sur corridor lent — reste
  * invisible, et l'AC2 (« du contrôleur au stockage objet ») n'est pas tenue.
  *
  * <p><b>Pourquoi un parcours HTTP COMPLET, et pas l'adaptateur seul.</b> Éprouver
- * {@code MinioEvidenceStorage} isolément prouverait que l'observation est créée, pas qu'elle
+ * {@code S3EvidenceStorage} isolément prouverait que l'observation est créée, pas qu'elle
  * est BRANCHÉE dans la trace de la requête — c'est-à-dire pas ce que l'AC demande. Cette
  * story a déjà rencontré la distinction deux fois ({@code appShell.spec.ts} de la 2.7, le
  * câblage de {@code main.ts} en T3/T4) et elle a mordu les deux fois. Le test monte donc
- * l'application entière, un vrai MinIO, un vrai versement multipart, et compare
+ * l'application entière, un vrai Garage, un vrai versement multipart, et compare
  * l'identifiant de trace vu DANS le stockage à celui vu dans l'écriture d'audit.
  *
  * <p><b>Le seul double est l'antivirus</b>, et il est nommé : {@code application.properties}
@@ -82,36 +76,15 @@ class StorageTracingIntegrationTest {
     private static final String BUCKET = "escrow-evidence";
 
     @Container
-    static final MinIOContainer MINIO = new MinIOContainer("minio/minio:RELEASE.2025-09-07T16-13-09Z");
+    static final GarageContainer GARAGE = new GarageContainer(BUCKET);
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         PostgresTestSupport.registerDatabase(registry, StorageTracingIntegrationTest.class);
-        registry.add("escrow.storage.endpoint", MINIO::getS3URL);
-        registry.add("escrow.storage.access-key", MINIO::getUserName);
-        registry.add("escrow.storage.secret-key", MINIO::getPassword);
+        registry.add("escrow.storage.endpoint", GARAGE::endpoint);
+        registry.add("escrow.storage.access-key", GARAGE::accessKey);
+        registry.add("escrow.storage.secret-key", GARAGE::secretKey);
         registry.add("escrow.storage.bucket", () -> BUCKET);
-    }
-
-    /**
-     * Le seau doit exister avant le premier versement — en production c'est le service
-     * d'amorçage du compose qui s'en charge, jamais l'application.
-     */
-    @BeforeEach
-    void creerLeSeau() {
-        try (S3Client client = S3Client.builder()
-                .endpointOverride(URI.create(MINIO.getS3URL()))
-                .credentialsProvider(StaticCredentialsProvider.create(
-                        AwsBasicCredentials.create(MINIO.getUserName(), MINIO.getPassword())))
-                .forcePathStyle(true)
-                .region(Region.US_EAST_1)
-                .build()) {
-            try {
-                client.createBucket(CreateBucketRequest.builder().bucket(BUCKET).build());
-            } catch (RuntimeException dejaLa) {
-                // Le conteneur vit pour toute la classe : le seau survit d'un test à l'autre.
-            }
-        }
     }
 
     /**
@@ -241,7 +214,7 @@ class StorageTracingIntegrationTest {
         // aucune entrée de stockage : le SDK AWS ne s'annonce pas tout seul.
         assertThat(traceur.vues)
                 .as("le versement doit produire une observation du franchissement du stockage")
-                .anyMatch(vue -> MinioEvidenceStorage.STORAGE_OBSERVATION.equals(vue[0]));
+                .anyMatch(vue -> S3EvidenceStorage.STORAGE_OBSERVATION.equals(vue[0]));
     }
 
     @Test
@@ -249,7 +222,7 @@ class StorageTracingIntegrationTest {
         verserUnePreuve();
 
         String traceDuStockage = traceur.vues.stream()
-                .filter(vue -> MinioEvidenceStorage.STORAGE_OBSERVATION.equals(vue[0]))
+                .filter(vue -> S3EvidenceStorage.STORAGE_OBSERVATION.equals(vue[0]))
                 .map(vue -> vue[1])
                 .findFirst()
                 .orElse(null);

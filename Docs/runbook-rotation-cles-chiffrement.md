@@ -10,7 +10,7 @@ _Story 1.7 (AD-29, NFR-P6). Procédure opérationnelle : exécutable sans lire l
 | --- | --- | --- |
 | Secret HMAC partenaire entrant | `partner_hmac_keys.secret_key` | `esc:1:<idDeClé>:<base64>` |
 | Secret HMAC webhook sortant | `webhook_subscriptions.secret_key` | `esc:1:<idDeClé>:<base64>` |
-| Binaires de preuves | Stockage objet (MinIO/S3) | `ESCX` + en-tête + chiffré |
+| Binaires de preuves | Stockage objet (Garage/S3) | `ESCX` + en-tête + chiffré |
 
 Algorithme : AES-256-GCM, IV aléatoire à chaque écriture, tag d'authentification
 vérifié à la lecture. Altérer un seul octet d'une enveloppe — y compris son en-tête,

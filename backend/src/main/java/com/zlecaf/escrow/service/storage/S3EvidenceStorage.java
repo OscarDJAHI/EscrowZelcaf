@@ -27,7 +27,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * MinIO-backed {@link EvidenceStorage}. This is the only place in the
+ * S3-backed {@link EvidenceStorage}. This is the only place in the
  * application that knows the storage is S3-compatible.
  *
  * <p>Depuis la Story 1.7, c'est aussi le seul endroit qui chiffre les binaires de
@@ -39,9 +39,9 @@ import java.util.UUID;
  * sait que les objets sont chiffrés, pas plus qu'ils sont dans S3.
  */
 @Component
-public class MinioEvidenceStorage implements EvidenceStorage {
+public class S3EvidenceStorage implements EvidenceStorage {
 
-    private static final Logger log = LoggerFactory.getLogger(MinioEvidenceStorage.class);
+    private static final Logger log = LoggerFactory.getLogger(S3EvidenceStorage.class);
 
     /**
      * Plafond de ce que {@link #load(String)} accepte de charger en mémoire :
@@ -73,7 +73,7 @@ public class MinioEvidenceStorage implements EvidenceStorage {
     private final SecretCipher cipher;
     private final ObservationRegistry observations;
 
-    public MinioEvidenceStorage(
+    public S3EvidenceStorage(
             S3Client s3Client,
             @Value("${escrow.storage.bucket}") String bucket,
             SecretCipher cipher,
